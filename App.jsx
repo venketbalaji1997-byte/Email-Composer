@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import styles from './App.module.css'
 
-const GROQ_API_KEY = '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'
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+// The exposed frontend credential has been removed.
+// AI generation requires a future authenticated backend.
 
 const TONES = [
   { id: 'formal',     label: 'Formal',     icon: '⚖️', desc: 'Professional & authoritative' },
@@ -128,47 +128,10 @@ export default function App() {
     return () => { cancelAnimationFrame(animId); window.removeEventListener('resize', resize) }
   }, [])
 
-  const generate = async () => {
+  const generate = () => {
     if (!scenario.trim()) return
-    setLoading(true); setError(''); setEmail('')
-
-    const docs = detectDocs(scenario + ' ' + replyTo)
-    const systemPrompt = buildSystemPrompt(docs)
-    const userMessage = `Write a ${tone} professional customer email for this situation:\n\n${scenario}${replyTo ? `\n\nCustomer's original email to reply to:\n"""\n${replyTo}\n"""` : ''}`
-
-    try {
-      const res = await fetch(GROQ_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${GROQ_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userMessage },
-          ],
-          temperature: 0.7,
-          max_tokens: 1024,
-        }),
-      })
-
-      const data = await res.json()
-
-      if (data?.choices?.[0]?.message?.content) {
-        setEmail(data.choices[0].message.content.trim())
-        setTimeout(() => outputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
-      } else if (data?.error?.message) {
-        setError(`Error: ${data.error.message}`)
-      } else {
-        setError('Something went wrong. Please try again.')
-      }
-    } catch (e) {
-      setError('Network error. Please try again.')
-    }
-
-    setLoading(false)
+    setLoading(false); setEmail('')
+    setError('AI generation is disabled until a secure server-side API is configured.')
   }
 
   const copy = () => {
